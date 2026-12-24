@@ -85,6 +85,30 @@ function loadDetailCoastline(onReady: () => void): void {
     });
 }
 
+/**
+ * Longitudes made continuous along a ring: some coastlines (Russia, Fiji) jump
+ * from 180 to -180, which would draw a line across the whole map. A ring that
+ * goes all the way round (Antarctica) is closed along the pole.
+ */
+export function unwrapRing(ring: GeoJSON.Position[]): [number, number][] {
+  const out: [number, number][] = [];
+  let previous: number | null = null;
+  for (const [lon, lat] of ring) {
+    if (lon === undefined || lat === undefined) continue;
+    let lon_: number = lon;
+    if (previous !== null) lon_ += Math.round((previous - lon) / 360) * 360;
+    previous = lon_;
+    out.push([lon_, lat]);
+  }
+  const first = out[0];
+  const last = out.at(-1);
+  if (first && last && Math.abs(last[0] - first[0]) > 180) {
+    const pole = first[1] < 0 ? -90 : 90;
+    out.push([last[0], pole], [first[0], pole]);
+  }
+  return out;
+}
+
 export class WorldMap {
   readonly canvas: HTMLCanvasElement;
   #ctx: CanvasRenderingContext2D;
@@ -224,9 +248,12 @@ export class WorldMap {
     const view = this.#view;
     // Unwrap longitude into the view's own frame, so a view spanning the date
     // line still places points on the correct side rather than off-canvas.
+    // Half a turn either side of the centre: measured from the west edge, the
+    // world view would push every eastern longitude off the left of the canvas.
+    const centre = (view.west + view.east) / 2;
     let lon_ = lon;
-    while (lon_ < view.west - 180) lon_ += 360;
-    while (lon_ > view.west + 180) lon_ -= 360;
+    while (lon_ < centre - 180) lon_ += 360;
+    while (lon_ > centre + 180) lon_ -= 360;
     return {
       x: ((lon_ - view.west) / (view.east - view.west)) * this.#width,
       y: ((view.north - lat) / (view.north - view.south)) * this.#height,
@@ -379,19 +406,21 @@ export class WorldMap {
     ctx.rect(0, 0, this.#width, this.#height);
     ctx.clip();
     ctx.beginPath();
+    const view = this.#view;
+    const toX = (lon: number): number => ((lon - view.west) / this.spanLon) * this.#width;
+    const toY = (lat: number): number => ((view.north - lat) / this.spanLat) * this.#height;
     for (const f of source.features) {
       const geometry = f.geometry;
       const polygons: GeoJSON.Position[][][] =
         geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-      for (const polygon of polygons) {
-        for (const ring of polygon) {
-          ring.forEach((position, index) => {
-            const lon = position[0];
-            const lat = position[1];
-            if (lon === undefined || lat === undefined) return;
-            const { x, y } = this.project({ lon, lat });
-            if (index === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+      for (const ring of polygons.flat()) {
+        const outline = unwrapRing(ring);
+        // Drawn three times, a full turn apart, so a ring or a view that
+        // crosses the date line is complete on both sides. The clip drops the rest.
+        for (const turn of [-360, 0, 360]) {
+          outline.forEach(([lon, lat], index) => {
+            if (index === 0) ctx.moveTo(toX(lon + turn), toY(lat));
+            else ctx.lineTo(toX(lon + turn), toY(lat));
           });
           ctx.closePath();
         }

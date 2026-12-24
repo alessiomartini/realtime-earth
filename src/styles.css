@@ -6,29 +6,36 @@
  * hover on links), and even those are dropped under prefers-reduced-motion.
  */
 
-:root {
-  color-scheme: dark;
+/* Tokens are repeated on the boxes with a fixed theme: the build lowers light-dark(), which then
+   resolves where the variable is declared, not where it is used. */
+:root,
+.mapbox,
+.chartbox {
+  color-scheme: light dark;
 
-  --bg: #0a0c0f;
-  --bg-panel: #11151a;
-  --bg-inset: #0d1116;
-  --rule: #1e252d;
-  --rule-strong: #2b343e;
+  --bg: light-dark(#f4f6f8, #0a0c0f);
+  --bg-panel: light-dark(#ffffff, #11151a);
+  --bg-inset: light-dark(#eaeef2, #0d1116);
+  --rule: light-dark(#d8dfe6, #1e252d);
+  --rule-strong: light-dark(#b3bfca, #2b343e);
 
-  --fg: #d7dee6;
-  --fg-dim: #8b98a6;
-  --fg-faint: #5d6874;
+  --fg: light-dark(#18202a, #d7dee6);
+  --fg-dim: light-dark(#4c5966, #8b98a6);
+  --fg-faint: light-dark(#626e7a, #5d6874);
 
-  --accent: #54d6a0; /* ok / live */
-  --accent-amber: #e0b341; /* stale / delayed */
-  --accent-red: #e0665c; /* error */
-  --accent-blue: #6fa8dc; /* snapshot / static */
+  --accent: light-dark(#0f7a53, #54d6a0); /* ok / live */
+  --accent-amber: light-dark(#8a6200, #e0b341); /* stale / delayed */
+  --accent-red: light-dark(#b5362c, #e0665c); /* error */
+  --accent-blue: light-dark(#2f6aa3, #6fa8dc); /* snapshot / static */
 
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, sans-serif;
 
   --gutter: clamp(1rem, 4vw, 3rem);
 }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *,
 *::before,
@@ -612,7 +619,7 @@ a:hover {
 
 .tile:hover {
   border-color: var(--rule-strong);
-  background: #131920;
+  background: light-dark(#eef2f5, #131920);
 }
 
 .tile__top {
@@ -782,8 +789,11 @@ a:hover {
 
 /* --- map and chart ----------------------------------------------------- */
 
+/* Always dark: canvas and chart colours are chosen for a dark ground. */
 .mapbox,
 .chartbox {
+  color-scheme: dark;
+  color: var(--fg);
   border: 1px solid var(--rule);
   background: var(--bg-inset);
   overflow: hidden;
@@ -1147,3 +1157,8 @@ a.tape__title:hover {
   flex-wrap: wrap;
   gap: 0.75rem 2rem;
 }
+
+/* Theme toggle (theme.js, copied from site-notes/widget) */
+.theme-btn { font: inherit; font-size: 1rem; line-height: 1; padding: .4rem .55rem; border: 1px solid var(--rule-strong); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.theme-btn:hover { border-color: var(--accent); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

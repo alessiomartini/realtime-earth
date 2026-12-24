@@ -45,6 +45,8 @@ function header(): HTMLElement {
     { class: 'topbar' },
     el('a', { class: 'wordmark', href: '/' }, 'The Real-Time Earth'),
     el('p', { class: 'topbar__meta' }, `${allModules().length} feeds · every value as received`),
+    // Click handled by public/theme.js (delegated), so it survives route changes.
+    el('button', { type: 'button', class: 'theme-btn', 'data-theme-toggle': '', 'aria-label': 'Light or dark theme' }, '◐'),
   );
 }
 
