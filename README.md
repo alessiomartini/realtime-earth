@@ -250,6 +250,23 @@ unclear** = no licence found, or the terms page could not be read.
 | Binance | docs on `github.com/binance/binance-spot-api-docs` (market-data-only URLs) | Describes the `binance.vision` hosts as public market data, but states no licence | Unknown | Unknown | still unclear |
 | Stooq | `stooq.com` | Not reachable (2026-11-07: page returned no terms text) | Unknown | Unknown | still unclear (also blocked on a key) |
 
+### Other Bitcoin venues (2026-12-25)
+
+Checked before adding more exchanges next to Binance on the Bitcoin page. The bar:
+the provider's terms must be readable and must allow showing its market data on a
+public website. None of the venues below passes, so **none was added**. This is a
+reading of the published text, not legal advice.
+
+| Venue | Terms read | What they say about public display | Verdict |
+| --- | --- | --- | --- |
+| Kraken | [EEA Terms](https://www.kraken.com/legal/eea-terms) (last updated 2026-12-16), [Global Terms](https://www.kraken.com/legal/global-terms), [API guide](https://docs-legacy.kraken.com/api/docs/guides/global-intro/) | "Our Content" includes pricing data and the APIs; it may not be distributed or made available to third parties, and third-party applications need prior written consent. Permission: `marketdata@kraken.com` | not usable without written permission |
+| Bitstamp | [Terms of Use, Bitstamp Europe S.A.](https://www.bitstamp.net/legal/terms-of-use/sa/) (version 2026-10-15), section 26 | Publishing, displaying or redistributing Market Data needs a separate Market Data Agreement, even though the data is publicly accessible. The [API page](https://www.bitstamp.net/api/) points to `partners@bitstamp.net` | not usable without an agreement |
+| Bitfinex | [Market Data Terms](https://www.bitfinex.com/legal/general/market-data/) (last updated 2026-11-25) | Redistribution is prohibited; the one public-display exception is USD spot data inside a wallet application, which this site is not | not usable without written consent |
+| Gemini | [Market Data Agreement](https://gemini.com/legal/market-data-agreement) (automated summary of the page) | Distribution and redistribution are prohibited without a Redistribution Agreement (`bizdev@gemini.com`) | not usable without an agreement |
+| OKX | [API Agreement, EEA](https://www.okx.com/en-eu/help/okx-api-agreement) (updated 2026-07-28), section 9.4 (automated extract) | Personal, non-commercial trading use only; no display or redistribution to third parties, public endpoints included | not usable |
+
+Coinbase stays where the audit above left it (terms unread). Other venues were not checked.
+
 ## Deployment
 
 CI is `.github/workflows/deploy.yml`. It
