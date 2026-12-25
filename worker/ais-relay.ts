@@ -118,6 +118,11 @@ export function parsePositionReport(text: string, now = Date.now()): Vessel | nu
   };
 }
 
+/** AIS Stream may send its JSON in binary frames: read them as text too. */
+export function frameText(data: string | ArrayBuffer): string {
+  return typeof data === 'string' ? data : new TextDecoder().decode(data);
+}
+
 /** The bounded set of latest positions. Pure, so it can be tested directly. */
 export class VesselStore {
   #vessels = new Map<number, Vessel>();
@@ -300,6 +305,8 @@ export class AisRelay {
         this.#failUpstream(`AIS Stream did not accept the upgrade (HTTP ${response.status}).`);
         return;
       }
+      // Must be set before accept(): the default here is Blob, readable only asynchronously.
+      socket.binaryType = 'arraybuffer';
       socket.accept();
       if (this.#clients.size === 0) {
         try {
@@ -319,11 +326,11 @@ export class AisRelay {
       if (this.#flushTimer === null) this.#flushTimer = setInterval(() => this.#flush(), FLUSH_MS);
 
       socket.addEventListener('message', (event) => {
-        if (typeof event.data !== 'string') return;
-        const vessel = parsePositionReport(event.data);
+        const text = frameText(event.data as string | ArrayBuffer);
+        const vessel = parsePositionReport(text);
         if (vessel === null) {
           // AIS Stream reports a bad key as an {"error": ...} frame.
-          if (event.data.includes('"error"')) this.#failUpstream('AIS Stream rejected the subscription.');
+          if (text.includes('"error"')) this.#failUpstream('AIS Stream rejected the subscription.');
           return;
         }
         this.#relayed += 1;
