@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AisRelay, parsePositionReport, subscriptionMessage, VesselStore, type Vessel } from './ais-relay.js';
+import { AisRelay, frameText, parsePositionReport, subscriptionMessage, VesselStore, type Vessel } from './ais-relay.js';
 
 // Fake data only. Shape follows the aisstream.io PositionReport message.
 const NOW = Date.UTC(2026, 10, 7, 12, 0, 0);
@@ -65,6 +65,14 @@ describe('parsePositionReport', () => {
 
   it('treats a blank ship name as unknown', () => {
     expect(parsePositionReport(report({}, { ShipName: '   ' }), NOW)?.name).toBeNull();
+  });
+});
+
+describe('frameText', () => {
+  it('reads the same report from a text frame and from a binary frame', () => {
+    const binary = new TextEncoder().encode(report()).buffer as ArrayBuffer;
+    expect(parsePositionReport(frameText(binary), NOW)).toEqual(parsePositionReport(report(), NOW));
+    expect(parsePositionReport(frameText(report()), NOW)?.mmsi).toBe(123456789);
   });
 });
 
